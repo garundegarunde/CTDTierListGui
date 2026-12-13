@@ -1,0 +1,209 @@
+/* Layout: the list on the left at full height, the sidebar on the right (the selected entry's editor on top,
+   the picker under it). Sizes that the list's layout depends on live in Data/Layout.js (Page). */
+:root {
+	--Tile: 72px;
+	--ComboGap: 2px;
+	--EntryGap: 3px;
+	--DockTile: 62px;
+	--Page: #15161a;
+	--Panel: #1e1f25;
+	--BoxBase: #1b1c21;
+	--Line: #2d2e36;
+	--Text: #eceef2;
+	--Muted: #9a9ca6;
+	--Accent: #5b8def;
+	--Used: #52c27a;
+	--Danger: #d9534f;
+	font-family: "Segoe UI", Arial, sans-serif;
+	color: var(--Text);
+	background: var(--Page);
+}
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+button { font: inherit; color: var(--Text); background: #2a2b33; border: 1px solid #3a3b45; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button:hover { background: #343540; }
+button.Primary { background: var(--Accent); border-color: var(--Accent); }
+button.Danger { border-color: var(--Danger); color: #f3a3a1; background: transparent; }
+input, textarea { font: inherit; color: var(--Text); background: var(--Page); border: 1px solid #3a3b45; border-radius: 6px; padding: 6px 9px; }
+
+/* ---------- Top bar ---------- */
+.TopBar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--Line); }
+/* The buttons keep their full text on one line; only the title and the remark give way when the window is narrow. */
+.TopBar button { white-space: nowrap; flex-shrink: 0; }
+.TopBar > .DockTabs, .TopBar > .DownloadGroup { flex-shrink: 0; }
+.TitleBlock { flex: 0 1 420px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+/* A small throwaway remark in the gap between the list name and the view buttons. */
+.SideRemark { flex: 1; text-align: center; font-size: 12px; font-style: italic; color: var(--Muted); opacity: 0.8; min-width: 0; overflow: hidden; }
+/* --old: "white-space: nowrap" with no min-width made the remark refuse to shrink, so on narrower windows it pushed the buttons off the bar. Now it gives way and wraps instead. */
+.ListTitle, .ListDescription { background: transparent; border-color: transparent; padding: 2px 6px; }
+.ListTitle { font-size: 20px; font-weight: 700; }
+.ListDescription { font-size: 13px; color: var(--Muted); }
+.ListTitle:hover, .ListTitle:focus, .ListDescription:hover, .ListDescription:focus { border-color: #3a3b45; outline: none; }
+.ListFilter { margin-right: 12px; }
+
+.Body { display: grid; grid-template-columns: minmax(0, 1fr) 372px; min-height: 0; }
+
+/* ---------- The list: rows by quality, one column per Role ---------- */
+.ListArea { overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 18px; min-height: 0; }
+.TableName { font-size: 15px; font-weight: 700; margin: 0 0 6px; color: var(--Text); }
+.RoleGrid { display: grid; gap: 4px; }
+.RoleHead { padding: 6px 0; text-align: center; font-weight: 700; font-size: 13px; color: #17171b; border-radius: 7px; }
+.TierLabel { display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; font-size: 13px; line-height: 1.2; color: #17171b; padding: 4px 6px; border-radius: 7px; min-height: calc(var(--Tile) + 10px); }
+
+/* A Role's box. Clicking it makes it where picker clicks add entries; its edge turns blue while it is. */
+.RoleBox {
+	min-width: 0;
+	padding: var(--BoxPadding);
+	border-radius: 7px;
+	background: color-mix(in srgb, var(--Role) var(--BoxTint), var(--BoxBase));
+	border: 1px solid color-mix(in srgb, var(--Role) var(--BoxEdge), transparent);
+	cursor: pointer;
+}
+.RoleBox.Target { border: 2px solid var(--Accent); padding: calc(var(--BoxPadding) - 1px); }
+.RoleBox.DropOver { background: color-mix(in srgb, var(--Role) 22%, var(--BoxBase)); }
+/* A fixed grid of TilesPerRoleRow tiles per line in every box, so adding an entry never moves or resizes the others. */
+.RoleTiles { display: grid; grid-template-columns: repeat(var(--TilesPerRow), var(--Tile)); gap: var(--EntryGap); align-items: start; min-height: var(--Tile); }
+
+/* ---------- An entry: one tile of room per piece, every piece the same size ---------- */
+/* An entry never runs out of its box: past the box's width its pictures wrap onto another line. */
+.Tile { width: calc(var(--Tile) * var(--Units) + var(--ComboGap) * (var(--Units) - 1)); max-width: 100%; cursor: pointer; }
+/* A combo's pictures sit close together on one shared backing, so the combo reads as one entry. */
+/* --old: combos used a shared backing behind full-size pictures, before they were squeezed into one tile.
+.Tile.Combo .PiecesStrip { background: var(--ComboBacking); box-shadow: 0 0 0 3px var(--ComboBacking); border-radius: 7px; } */
+/* A combo in the list: its pictures share one tile in an even grid, all the same size, one name band for all. */
+.ComboSquare { position: relative; width: var(--Tile); height: var(--Tile); background: var(--ComboBacking); border-radius: 6px; display: flex; align-items: center; }
+.ComboGrid { display: grid; grid-template-columns: repeat(var(--Columns), 1fr); gap: var(--ComboGap); width: 100%; }
+.ComboGrid .PieceSquare { width: auto; height: auto; aspect-ratio: 1; }
+.ComboGrid .PieceSquare img { border-radius: 3px; }
+.ComboSquare > .TileName { pointer-events: none; }
+.Tile.Selected .ComboSquare { outline: 3px solid #fff; outline-offset: -3px; }
+.Tile.Selected .ComboGrid .PieceSquare { outline: none; }
+.Tile.ComboOver { outline: 2px solid #fff; outline-offset: 2px; border-radius: 6px; }
+.Tile.InsertBefore { box-shadow: -4px 0 0 0 var(--Accent); }
+.Tile.InsertAfter { box-shadow: 4px 0 0 0 var(--Accent); }
+.Tile.Selected .PieceSquare { outline: 3px solid #fff; outline-offset: -3px; }
+.Tile.Dragging { opacity: 0.4; }
+.PiecesStrip { display: flex; flex-wrap: wrap; gap: var(--ComboGap); }
+.PieceSquare { position: relative; width: var(--Tile); height: var(--Tile); flex: none; background: var(--TileBackground); border-radius: 6px; }
+.PieceSquare img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 6px; }
+.PieceSquare.Perk { box-shadow: inset 0 0 0 2px #ff6b6b55; }
+/* The + sits on the seam between two pieces of a combo. */
+.PieceSquare.Joined::before {
+	content: "+";
+	position: absolute;
+	left: calc(var(--ComboGap) / -2 - 9px);
+	top: 50%;
+	transform: translateY(-50%);
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: #e5484d;
+	color: #fff;
+	font-weight: 800;
+	font-size: 14px;
+	line-height: 18px;
+	text-align: center;
+	z-index: 1;
+	box-shadow: 0 0 0 2px var(--BoxBase);
+}
+/* --old: combos no longer wrap (squeezed into one tile).
+.PieceSquare.Joined.WrapStart::before { left: 3px; top: 12px; } */
+/* The name band keeps its height; FitNames sets each name as big as fits, never cutting it. */
+.TileName { position: absolute; left: 0; right: 0; bottom: 0; height: 17px; padding: 0 3px; line-height: 17px; font-weight: 700; text-align: center; background: rgba(0,0,0,0.7); white-space: nowrap; overflow: hidden; border-radius: 0 0 6px 6px; }
+/* Comments are always shown in full, always under the pictures. */
+.TileComment { font-size: 11px; line-height: 14px; color: #d8dae0; overflow-wrap: anywhere; margin-top: 3px; }
+
+/* ---------- Sidebar ---------- */
+.Side { border-left: 1px solid var(--Line); background: var(--Panel); display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.EntryPanel { padding: 14px; border-bottom: 1px solid var(--Line); background: #23242b; display: flex; flex-direction: column; gap: 8px; }
+.EntryWhere { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--Muted); }
+.Swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.EntryHead { display: flex; gap: 10px; align-items: center; }
+.EntryHead { flex-wrap: wrap; }
+.EntryHead .PiecesStrip { --Tile: var(--EditorTile); max-width: 100%; }
+.EntryNames { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 140px; }
+.EntryHead .PieceSquare { cursor: pointer; }
+.EntryHead .PieceSquare:hover { outline: 2px solid var(--Danger); }
+.EntryName { font-weight: 700; font-size: 14px; }
+.PanelHint { font-size: 13px; color: #c9cbd3; margin: 0; }
+/* --old: Toggle Combo was removed; combos are always on (the author 2026-12-13).
+.ComboSwitch { display: flex; align-items: center; gap: 8px; font-size: 13px; background: transparent; border: none; padding: 0; text-align: left; }
+.ComboSwitch:hover { background: transparent; }
+.Track { width: 32px; height: 18px; border-radius: 9px; background: #4a4b55; position: relative; flex: none; }
+.Track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left 0.12s; }
+.ComboSwitch.On .Track { background: var(--Accent); }
+.ComboSwitch.On .Track::after { left: 16px; }
+*/
+.ComboHint { color: var(--Muted); font-size: 11px; }
+.EntryComment { font-size: 13px; resize: vertical; }
+.CommentCount { font-size: 11px; color: var(--Muted); text-align: right; margin-top: -4px; }
+.EntryButtons { display: flex; gap: 8px; }
+.Spacer { flex: 1; }
+
+/* ---------- Picker ---------- */
+.PickerDock { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 8px; padding: 12px 14px 0; min-height: 0; }
+.DockTools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.DockSearch { flex: 1 1 100%; }
+.DockTabs { display: flex; background: var(--Page); border: 1px solid #3a3b45; border-radius: 7px; padding: 2px; }
+.DockTab { border: none; background: transparent; padding: 4px 12px; }
+.DockTab.Active { background: var(--Accent); }
+.UploadButton { margin-left: auto; padding: 6px 12px; border: 1px dashed #5a5b66; border-radius: 6px; cursor: pointer; font-size: 14px; }
+.UploadButton:hover { background: #2a2b33; }
+.JumpBar { display: flex; flex-wrap: wrap; gap: 4px; }
+.Jump { display: inline-flex; gap: 6px; align-items: center; padding: 3px 10px; font-size: 12px; border-radius: 12px; background: #26272e; border-color: #33343d; }
+.JumpCount { color: var(--Muted); font-size: 11px; }
+.DockList { overflow-y: auto; min-height: 0; padding-bottom: 14px; }
+.DockSectionHeader { position: sticky; top: 0; z-index: 1; background: var(--Panel); display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--Muted); padding: 10px 0 6px; }
+.DockSectionCount { font-weight: 400; color: #6f717b; }
+.DockTiles { display: grid; grid-template-columns: repeat(auto-fill, var(--DockTile)); gap: 6px; }
+.DockTile { position: relative; width: var(--DockTile); height: var(--DockTile); background: var(--TileBackground); border-radius: 5px; overflow: hidden; cursor: grab; }
+.DockTile:hover { outline: 2px solid var(--Accent); outline-offset: -2px; }
+.DockTile img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.DockName { position: absolute; left: 0; right: 0; bottom: 0; height: 15px; line-height: 15px; padding: 0 2px; font-weight: 700; text-align: center; background: rgba(0,0,0,0.7); white-space: nowrap; overflow: hidden; }
+.DockTile.Used { outline: 2px solid var(--Used); outline-offset: -2px; }
+.UseCount { position: absolute; top: 2px; right: 2px; font-size: 10px; font-weight: 700; background: var(--Used); color: #0d1f14; border-radius: 4px; padding: 0 4px; }
+.DockEmpty { color: var(--Muted); font-size: 13px; padding: 12px 0; }
+
+/* ---------- Editing the list's shape ---------- */
+.TableName { display: flex; align-items: center; gap: 6px; }
+.HeaderCell { position: relative; }
+.EditableName { cursor: text; border-radius: 4px; padding: 0 3px; }
+.EditableName:hover { background: rgba(0, 0, 0, 0.12); }
+.TableNameText:hover { background: rgba(255, 255, 255, 0.08); }
+.NameInput { font: inherit; font-weight: 700; color: #17171b; background: #fff; padding: 1px 4px; width: 100%; max-width: 100%; text-align: center; }
+.TableName .NameInput { color: var(--Text); background: var(--Page); text-align: left; width: auto; }
+/* The × to remove a table, row or Role shows on hover. */
+.RemoveHeader { position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; padding: 0; line-height: 16px; font-size: 14px; border-radius: 50%; background: rgba(0, 0, 0, 0.35); border: none; color: #fff; opacity: 0; }
+.TableName .RemoveHeader { position: static; background: #2a2b33; }
+.HeaderCell:hover .RemoveHeader, .TableName:hover .RemoveHeader { opacity: 1; }
+.RemoveHeader:hover { background: var(--Danger); }
+.AddHeader { padding: 2px 8px; font-size: 13px; color: var(--Muted); background: transparent; border: 1px dashed #4a4b55; }
+.AddHeader:hover { color: var(--Text); background: #2a2b33; }
+.AddTableButton { align-self: center; padding: 6px 14px; }
+/* --old: the add buttons sat in a bar under the table; now "+ Row" is under the row labels and "+" right of the Role headers.
+.AddBar { display: flex; gap: 6px; margin: 6px 0 0 114px; } */
+.AddRole { padding: 0; width: 100%; height: 100%; font-size: 16px; }
+.AddRow { justify-self: stretch; }
+/* The colour palette that pops up under a row or Role name while it's being renamed. */
+.ColorPalette { position: absolute; top: calc(100% + 4px); left: 0; z-index: 20; display: grid; grid-template-columns: repeat(6, 20px); gap: 4px; padding: 6px; background: var(--Panel); border: 1px solid #44454f; border-radius: 8px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5); }
+.ColorSwatch { width: 20px; height: 20px; padding: 0; border-radius: 4px; border: 2px solid transparent; }
+.ColorSwatch.Chosen { border-color: #fff; }
+/* A combo's own name in the sidebar editor; click it to rename. */
+/* Styled as a text box with a pencil, so it's clear the combo's name can be typed into. */
+.ComboNameText { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px; border: 1px solid #3a3b45; border-radius: 6px; background: var(--Page); cursor: text; }
+.ComboNameText::after { content: "✎"; color: var(--Muted); font-weight: 400; }
+.ComboNameText:hover { border-color: var(--Accent); background: var(--Page); }
+.ComboNameText.Unnamed { color: var(--Muted); font-weight: 400; }
+.EntryName .NameInput { text-align: left; color: var(--Text); background: var(--Page); border: 1px solid var(--Accent); padding: 5px 8px; border-radius: 6px; }
+
+/* ---------- PNG quality (the gear next to Download PNG) ---------- */
+.DownloadGroup { position: relative; display: flex; gap: 4px; }
+.GearButton { font-size: 18px; line-height: 1; padding: 6px 10px; }
+.QualityMenu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; width: 270px; padding: 8px; background: var(--Panel); border: 1px solid #44454f; border-radius: 10px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55); display: flex; flex-direction: column; gap: 4px; }
+/* display: flex above would beat the hidden attribute, so hiding has to be said outright. */
+.QualityMenu[hidden] { display: none; }
+.QualityTitle { font-size: 12px; color: var(--Muted); padding: 2px 4px 4px; }
+.QualityOption { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; background: transparent; border-color: transparent; }
+.QualityOption.Chosen { border-color: var(--Accent); background: #26334f; }
+.QualityName { font-weight: 700; }
+.QualitySize { font-size: 12px; color: var(--Muted); }

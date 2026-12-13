@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<!-- Only this site's own files may run or load; pictures may also be embedded data (uploads) or blobs (downloads).
+	     Nothing from other websites is loaded, and no page can be framed inside this one's place. -->
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+	<meta name="referrer" content="no-referrer">
+	<!-- Every file link below carries ?v=<this version>. Each upload stamps a new version, so browsers fetch the new
+	     files at once instead of mixing cached old ones with new ones. -->
+	<meta name="asset-version" content="202612130807">
+	<title>CTD Community Tier List</title>
+	<link rel="stylesheet" href="Style.css?v=202612130807">
+</head>
+<body>
+	<header class="TopBar">
+		<div class="TitleBlock">
+			<input id="ListTitle" class="ListTitle" type="text" maxlength="60" aria-label="List title">
+			<input id="ListDescription" class="ListDescription" type="text" aria-label="List description">
+		</div>
+		<!-- A throwaway joke, not meant to be anything controversial on purpose. -->
+		<span class="SideRemark">ai was whipped a few times to make this</span>
+		<div id="ListFilter" class="DockTabs ListFilter" aria-label="Show in the list"></div>
+		<button id="SaveFileButton" type="button">Save file</button>
+		<button id="LoadFileButton" type="button">Load file</button>
+		<button id="ClearButton" type="button" class="Danger">Clear</button>
+		<div class="DownloadGroup">
+			<button id="DownloadPngButton" type="button" class="Primary">Download PNG</button>
+			<button id="PngQualityButton" type="button" class="GearButton" title="PNG quality">⚙</button>
+			<div id="PngQualityMenu" class="QualityMenu" hidden></div>
+		</div>
+		<input id="LoadFileInput" type="file" accept=".json,application/json" hidden>
+	</header>
+	<div class="Body">
+		<main id="ListArea" class="ListArea"></main>
+		<aside class="Side">
+			<section id="EntryPanel" class="EntryPanel"></section>
+			<section class="PickerDock">
+				<div class="DockTools">
+					<input id="PickerSearch" class="DockSearch" type="search" placeholder="Search towers and perks">
+					<div id="KindTabs" class="DockTabs"></div>
+					<label class="UploadButton">
+						Upload image
+						<input id="CustomImageInput" type="file" accept="image/*" hidden>
+					</label>
+				</div>
+				<div id="JumpBar" class="JumpBar"></div>
+				<div id="PickerList" class="DockList"></div>
+			</section>
+		</aside>
+	</div>
+
+	<script src="Data/Layout.js?v=202612130807"></script>
+	<script src="Data/Library.js?v=202612130807"></script>
+	<script src="App.js?v=202612130807"></script>
+</body>
+</html>
